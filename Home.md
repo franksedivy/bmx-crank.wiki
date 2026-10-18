@@ -34,7 +34,6 @@ The following areas are deliberately temporary:
 - Takeoffs use a simplified vertical trajectory.
 - Landing checks only the lip height, not wheel-by-wheel collision.
 - The charged turn and takeoff preparation currently share the Down button.
-- Lip-stall code exists in `rider.lua`, but its trigger is disabled.
 - Telemetry and console messages are development tools, not final UI.
 
 Keep these limitations visible when changing the game. It is usually better to

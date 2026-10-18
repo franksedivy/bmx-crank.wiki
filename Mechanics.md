@@ -84,6 +84,10 @@ Pressing Down starts a timer. `getTurnPower()` converts elapsed charge time into
 a value from 0 to 1. Releasing Down uses that value to choose the turn height
 and duration.
 
+Inside the code, the Down-button values are named `actionPressed`,
+`actionReleased`, and `actionHeld`. This keeps the input neutral because the
+same physical control currently prepares both turns and takeoffs.
+
 The temporary ground turn uses:
 
 - A parabolic vertical offset for the small hop.
@@ -106,7 +110,7 @@ When the trailing wheel clears:
 - No prepared action starts the missed-takeoff path.
 
 If momentum runs out while straddling, the straddling flag is cleared and
-gravity can pull the rider back into the pool. Lip stalls are disabled.
+gravity can pull the rider naturally back into the pool.
 
 ## Airborne and landing loop
 

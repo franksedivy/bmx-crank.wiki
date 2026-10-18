@@ -1,7 +1,7 @@
 # Tuning and performance
 
-Most rider tuning values are grouped at the top of
-`Source/game/rider.lua`. Pool geometry lives in `Pool.new()` inside
+Rider tuning values live in `Source/game/tuning.lua`. Pool geometry lives in
+`Pool.new()` inside
 `Source/game/pool.lua`.
 
 ## Rider tuning
@@ -23,7 +23,6 @@ Most rider tuning values are grouped at the top of
 | `maximumTurnDuration` | `0.55` | Duration of a fully charged turn. |
 | `turnPoseCount` | `4` | Number of temporary poses used by the 180 animation. |
 | `airborneGravity` | `420` | Vertical acceleration during a jump. Higher values make jumps shorter and faster. |
-| `stallSettleDuration` | `0.3` | Duration of dormant lip-stall settling code. No current gameplay effect. |
 
 `screenWidth` and `screenHeight` mirror Playdate's 400 × 240 display and are
 used for off-screen game-over checks.
