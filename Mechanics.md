@@ -7,7 +7,8 @@ The Playdate screen is 400 × 240 pixels.
 - X increases from left to right.
 - Y increases from top to bottom.
 - A smaller Y value therefore means something has moved upward.
-- Angles and wheel rotation use radians internally.
+- Simulation angles and wheel rotation use radians; sprite angle offsets and
+  the final `drawRotated()` call use degrees.
 
 This inverted Y axis is the reason airborne gravity adds to vertical velocity:
 a positive vertical velocity moves the rider downward.
@@ -15,11 +16,21 @@ a positive vertical velocity moves the rider downward.
 ## Pool surface
 
 `Pool:getY(x)` returns the track height at an X position. The current pool is a
-power curve:
+power curve with independent left and right settings:
 
 ```text
-y = bottomY - depth × distanceFromCenter^shapePower
+width = centerX - leftX          (left side)
+width = rightX - centerX         (right side)
+distance = abs(x - centerX) / width
+depth = bottomY - that side's lipY
+y = bottomY - depth × distance^that side's shapePower
 ```
+
+The curve passes through `(leftX, leftLipY)`, `(centerX, bottomY)`, and
+`(rightX, rightLipY)`. Width is derived from the endpoints; the former shared
+`halfWidth`, `lipY`, `depth`, and `shapePower` settings have been replaced.
+`getLipY(side)`, `getShapePower(side)`, and `getWidth(side)` select the
+appropriate side, using negative for left and positive for right.
 
 `Pool:getSlope(x)` is the derivative of that same curve. The rider uses it for
 gravity, horizontal movement on steep walls, wheel placement, takeoff angle,
@@ -78,6 +89,10 @@ This approximates a rigid wheelbase projected onto the screen.
 Wheel rotation is based on surface speed divided by wheel radius. The white
 wheel marker makes the direction and approximate rate visible.
 
+A short fork identifies the front wheel. The default rider sprite is drawn
+over the procedural bike, with its static wheels removed from a cached copy.
+See [[Scene-and-artwork|Scene and artwork]] for alignment controls.
+
 ## Charged turns
 
 Pressing Down starts a timer. `getTurnPower()` converts elapsed charge time into
@@ -97,6 +112,11 @@ The temporary ground turn uses:
 Releasing a charged turn also stores `takeoffPrepared`. This lets the player
 release before reaching the lip instead of holding the button until the exact
 takeoff frame.
+
+Currently any nonzero released charge prepares a takeoff, with no timing window
+or automatic expiry. Holding Down through the lip also succeeds. Charge scales
+the ground hop height and duration; it does not yet add launch energy to the
+ramp jump.
 
 ## Lip detection and takeoff
 
@@ -120,9 +140,10 @@ A prepared takeoff currently uses deliberately simplified physics:
 - Initial vertical velocity is the negative magnitude of riding speed.
 - `airborneGravity` slows the ascent, then accelerates the fall.
 - The bike eases from the lip angle toward horizontal at the apex and back.
-- The prepared facing change is completed at the apex.
+- The stored intended facing is applied at the apex; the visual sprite still
+  follows the temporary airborne-angle model.
 
-On the way down, crossing lip height lands the rider just inside the pool.
+On the way down, crossing that side's lip height lands the rider just inside the pool.
 Downward velocity is converted into signed inward surface speed so the bike
 continues into the bowl and begins gaining speed again.
 
@@ -131,3 +152,15 @@ the state to `gameOver`, and `Game` creates a fresh rider.
 
 This is a useful proof of the loop, but it is not yet a general collision or
 landing system.
+
+The prepared takeoff consumes the charge/preparation flags and cancels the
+ground turn animation. Its initial height is that side's lip height minus the
+wheel radius. Landing places the centre a projected half-wheelbase plus one
+pixel inside the lip, and inward speed is clamped to `maximumSpeed`.
+
+## Weather boundary
+
+Wind is currently a shared visual-weather value used by clouds and telemetry.
+It is not passed into `Rider:update()` and does not change jumps, gravity,
+pedalling, or landing yet. See [[Weather]] for its current behaviour and
+[[Ideas]] for the planned jump interaction.
